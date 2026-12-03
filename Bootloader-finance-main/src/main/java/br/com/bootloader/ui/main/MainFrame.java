@@ -5,6 +5,8 @@ import br.com.bootloader.application.finance.SimulationRepository;
 import br.com.bootloader.application.inventory.InventoryRepository;
 import br.com.bootloader.application.operations.StoreOperationsRepository;
 import br.com.bootloader.domain.auth.AuthUser;
+import br.com.bootloader.ui.accessibility.AccessibilityDialog;
+import br.com.bootloader.ui.common.AccessibilitySettings;
 import br.com.bootloader.ui.common.AppTheme;
 import br.com.bootloader.ui.dashboard.DashboardPanel;
 import br.com.bootloader.ui.history.HistoryPanel;
@@ -77,6 +79,7 @@ public final class MainFrame extends JFrame {
         content.add(settings, "settings");
         add(content, BorderLayout.CENTER);
         showPage("dashboard");
+        AccessibilitySettings.applyToWindow(this);
     }
 
     private JPanel createSidebar() {
@@ -109,6 +112,7 @@ public final class MainFrame extends JFrame {
         addNavButton(side, "▣   Estoque", "inventory");
         addNavButton(side, "◷   Horários e ponto", "storeOperations");
         addNavButton(side, "▤   Histórico", "history");
+        addNavButton(side, "♿   Acessibilidade", "accessibility");
         addNavButton(side, "⚙   Configurações", "settings");
 
         side.add(Box.createVerticalGlue());
@@ -162,6 +166,10 @@ public final class MainFrame extends JFrame {
     }
 
     private void showPage(String page) {
+        if ("accessibility".equals(page)) {
+            new AccessibilityDialog(this).setVisible(true);
+            return;
+        }
         cardLayout.show(content, page);
     }
 }

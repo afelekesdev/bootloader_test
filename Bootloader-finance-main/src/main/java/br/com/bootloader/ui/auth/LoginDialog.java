@@ -2,6 +2,7 @@ package br.com.bootloader.ui.auth;
 
 import br.com.bootloader.application.auth.AuthenticationService;
 import br.com.bootloader.domain.auth.AuthUser;
+import br.com.bootloader.ui.common.AccessibilitySettings;
 import br.com.bootloader.ui.common.AppTheme;
 
 import javax.swing.Box;
@@ -58,6 +59,7 @@ public final class LoginDialog extends JDialog {
         root.add(cardPanel, BorderLayout.CENTER);
         setContentPane(root);
         cardLayout.show(cardPanel, "login");
+        AccessibilitySettings.applyToWindow(this);
     }
 
     public AuthUser showDialog() {
@@ -181,8 +183,8 @@ public final class LoginDialog extends JDialog {
 
     private JLabel authTitle(String title, String subtitle) {
         JLabel label = new JLabel("<html><div style='text-align:center'>" +
-                "<span style='font-size:20pt;font-weight:bold'>" + title +
-                "</span><br><span style='font-size:10pt;color:#77857e'>" +
+                "<span style='font-weight:bold'>" + title +
+                "</span><br><span style='color:" + AppTheme.toHex(AppTheme.MUTED) + "'>" +
                 subtitle + "</span></div></html>");
         label.setAlignmentX(java.awt.Component.CENTER_ALIGNMENT);
         label.setForeground(AppTheme.TEXT);

@@ -76,7 +76,7 @@ public final class UiFactory {
     public JButton primaryButton(String text) {
         JButton button = new JButton(text);
         button.setForeground(Color.WHITE);
-        button.setBackground(AppTheme.GREEN);
+        button.setBackground(AppTheme.PRIMARY_BUTTON);
         button.setFont(new Font("SansSerif", Font.BOLD, 12));
         button.setFocusPainted(false);
         button.setBorder(new EmptyBorder(10, 15, 10, 15));

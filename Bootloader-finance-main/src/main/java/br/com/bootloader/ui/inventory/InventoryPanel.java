@@ -3,7 +3,6 @@ package br.com.bootloader.ui.inventory;
 import br.com.bootloader.application.inventory.InventoryRepository;
 import br.com.bootloader.domain.auth.AuthUser;
 import br.com.bootloader.domain.inventory.InventoryProduct;
-import br.com.bootloader.ui.common.NumberParser;
 import br.com.bootloader.ui.common.UiFactory;
 
 import java.awt.BorderLayout;
@@ -13,10 +12,7 @@ import javax.swing.JPanel;
 import javax.swing.JOptionPane;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
-import javax.swing.JTextField;
-import javax.swing.JSpinner;
 import javax.swing.ListSelectionModel;
-import javax.swing.SpinnerNumberModel;
 import javax.swing.table.DefaultTableModel;
 import java.awt.FlowLayout;
 import java.awt.Font;
@@ -87,18 +83,20 @@ public final class InventoryPanel extends JPanel {
         table.getColumnModel().getColumn(0).setPreferredWidth(0);
         card.add(new JScrollPane(table), BorderLayout.CENTER);
 
+        InventoryActions inventoryActions = new InventoryActions(
+                this, user, repository, table, model, this::load);
         JPanel actions = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
         actions.setOpaque(false);
         JButton add = ui.secondaryButton("Novo produto");
-        add.addActionListener(event -> showProductDialog(null));
+        add.addActionListener(event -> inventoryActions.addProduct());
         JButton edit = ui.secondaryButton("Editar");
-        edit.addActionListener(event -> editSelected());
+        edit.addActionListener(event -> inventoryActions.editSelected());
         JButton stockIn = ui.secondaryButton("Entrada +");
-        stockIn.addActionListener(event -> adjustSelected(true));
+        stockIn.addActionListener(event -> inventoryActions.adjustSelected(true));
         JButton stockOut = ui.secondaryButton("Saída −");
-        stockOut.addActionListener(event -> adjustSelected(false));
+        stockOut.addActionListener(event -> inventoryActions.adjustSelected(false));
         JButton remove = ui.secondaryButton("Excluir");
-        remove.addActionListener(event -> deleteSelected());
+        remove.addActionListener(event -> inventoryActions.deleteSelected());
         actions.add(add);
         actions.add(edit);
         actions.add(stockIn);
@@ -109,148 +107,6 @@ public final class InventoryPanel extends JPanel {
         body.add(card, BorderLayout.CENTER);
         add(body, BorderLayout.CENTER);
         load();
-    }
-
-    private void showProductDialog(InventoryProduct product) {
-        JTextField name = new JTextField(product == null ? "" : product.getName());
-        JTextField category = new JTextField(
-                product == null ? "" : product.getCategory());
-        JSpinner quantity = new JSpinner(new SpinnerNumberModel(
-                product == null ? 0 : product.getQuantity(),
-                0, 1_000_000_000, 1));
-        JSpinner minimum = new JSpinner(new SpinnerNumberModel(
-                product == null ? 0 : product.getMinimumQuantity(),
-                0, 1_000_000_000, 1));
-        JTextField unitPrice = new JTextField(
-                product == null ? "0" : Double.toString(product.getUnitPrice()));
-        JPanel form = new JPanel(new GridLayout(0, 2, 8, 8));
-        form.add(new JLabel("Nome do produto"));
-        form.add(name);
-        form.add(new JLabel("Categoria"));
-        form.add(category);
-        form.add(new JLabel("Quantidade atual"));
-        form.add(quantity);
-        form.add(new JLabel("Estoque mínimo"));
-        form.add(minimum);
-        form.add(new JLabel("Valor unitário (R$)"));
-        form.add(unitPrice);
-        int option = JOptionPane.showConfirmDialog(this, form,
-                product == null ? "Cadastrar produto" : "Editar produto",
-                JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
-        if (option != JOptionPane.OK_OPTION) {
-            return;
-        }
-        try {
-            String productName = name.getText().trim();
-            String productCategory = category.getText().trim();
-            int currentQuantity = (Integer) quantity.getValue();
-            int minimumQuantity = (Integer) minimum.getValue();
-            double price = NumberParser.parse(unitPrice.getText());
-            InventoryProduct saved = new InventoryProduct(
-                    product == null ? 0 : product.getId(),
-                    productName,
-                    productCategory,
-                    currentQuantity,
-                    minimumQuantity,
-                    price);
-            if (product == null) {
-                repository.insert(saved, user.getId());
-            } else {
-                repository.update(saved, user.getId());
-            }
-            load();
-        } catch (NumberFormatException ex) {
-            JOptionPane.showMessageDialog(this,
-                    "Informe um valor unitário numérico válido.",
-                    "Dados inválidos", JOptionPane.WARNING_MESSAGE);
-        } catch (IllegalArgumentException ex) {
-            JOptionPane.showMessageDialog(this, ex.getMessage(),
-                    "Dados inválidos", JOptionPane.WARNING_MESSAGE);
-        } catch (SQLException ex) {
-            showDatabaseError("não foi possível salvar o produto", ex);
-        }
-    }
-
-    private void editSelected() {
-        int row = table.getSelectedRow();
-        if (row < 0) {
-            JOptionPane.showMessageDialog(this,
-                    "Selecione um produto para editar.",
-                    "Nenhum produto selecionado", JOptionPane.INFORMATION_MESSAGE);
-            return;
-        }
-        int modelRow = table.convertRowIndexToModel(row);
-        InventoryProduct product = new InventoryProduct(
-                ((Number) model.getValueAt(modelRow, 0)).longValue(),
-                (String) model.getValueAt(modelRow, 1),
-                (String) model.getValueAt(modelRow, 2),
-                ((Number) model.getValueAt(modelRow, 3)).intValue(),
-                ((Number) model.getValueAt(modelRow, 4)).intValue(),
-                ((Number) model.getValueAt(modelRow, 5)).doubleValue());
-        showProductDialog(product);
-    }
-
-    private void adjustSelected(boolean stockIn) {
-        int row = table.getSelectedRow();
-        if (row < 0) {
-            JOptionPane.showMessageDialog(this,
-                    "Selecione um produto para movimentar o estoque.",
-                    "Nenhum produto selecionado", JOptionPane.INFORMATION_MESSAGE);
-            return;
-        }
-        int modelRow = table.convertRowIndexToModel(row);
-        long productId = ((Number) model.getValueAt(modelRow, 0)).longValue();
-        String productName = (String) model.getValueAt(modelRow, 1);
-        JSpinner amount = new JSpinner(
-                new SpinnerNumberModel(1, 1, 1_000_000_000, 1));
-        JPanel form = new JPanel(new GridLayout(0, 2, 8, 8));
-        form.add(new JLabel("Produto"));
-        form.add(new JLabel(productName));
-        form.add(new JLabel("Quantidade"));
-        form.add(amount);
-        int option = JOptionPane.showConfirmDialog(this, form,
-                stockIn ? "Entrada de estoque" : "Saída de estoque",
-                JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
-        if (option != JOptionPane.OK_OPTION) {
-            return;
-        }
-        int change = (Integer) amount.getValue() * (stockIn ? 1 : -1);
-        try {
-            if (!repository.adjustQuantity(productId, user.getId(), change)) {
-                JOptionPane.showMessageDialog(this,
-                        "A movimentação deve manter o estoque entre zero e 1.000.000.000 unidades.",
-                        "Quantidade inválida", JOptionPane.WARNING_MESSAGE);
-                return;
-            }
-            load();
-        } catch (SQLException ex) {
-            showDatabaseError("não foi possível movimentar o estoque", ex);
-        }
-    }
-
-    private void deleteSelected() {
-        int row = table.getSelectedRow();
-        if (row < 0) {
-            JOptionPane.showMessageDialog(this,
-                    "Selecione um produto para excluir.",
-                    "Nenhum produto selecionado", JOptionPane.INFORMATION_MESSAGE);
-            return;
-        }
-        int modelRow = table.convertRowIndexToModel(row);
-        long productId = ((Number) model.getValueAt(modelRow, 0)).longValue();
-        String productName = (String) model.getValueAt(modelRow, 1);
-        int option = JOptionPane.showConfirmDialog(this,
-                "Deseja excluir o produto \"" + productName + "\"?",
-                "Excluir produto", JOptionPane.YES_NO_OPTION);
-        if (option != JOptionPane.YES_OPTION) {
-            return;
-        }
-        try {
-            repository.delete(productId, user.getId());
-            load();
-        } catch (SQLException ex) {
-            showDatabaseError("não foi possível excluir o produto", ex);
-        }
     }
 
     public void load() {

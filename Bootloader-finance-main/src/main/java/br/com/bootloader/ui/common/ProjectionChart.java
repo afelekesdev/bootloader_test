@@ -20,7 +20,7 @@ public final class ProjectionChart extends JPanel {
     private List<Double> investments = new ArrayList<>();
 
     public ProjectionChart() {
-        setBackground(Color.WHITE);
+        setBackground(AppTheme.SURFACE);
         setPreferredSize(new Dimension(450, 270));
     }
 
@@ -43,14 +43,14 @@ public final class ProjectionChart extends JPanel {
         int w = getWidth() - left - right;
         int h = getHeight() - top - bottom;
 
-        g.setColor(new Color(235, 240, 237));
+        g.setColor(AppTheme.GRID);
         for (int i = 0; i <= 4; i++) {
             int y = top + i * h / 4;
             g.drawLine(left, y, left + w, y);
         }
         if (balances.size() < 2) {
-            g.setColor(new Color(130, 145, 137));
-            g.setFont(new Font("SansSerif", Font.PLAIN, 12));
+            g.setColor(AppTheme.CHART_LABEL);
+            g.setFont(AppTheme.scaleFont(new Font("SansSerif", Font.PLAIN, 12)));
             g.drawString("Realize uma simulação para visualizar a projeção.",
                     left + 10, top + h / 2);
             g.dispose();
@@ -60,18 +60,18 @@ public final class ProjectionChart extends JPanel {
         double max = balances.stream().mapToDouble(Double::doubleValue).max().orElse(1);
         max = Math.max(max, 1);
         drawLine(g, investments, left, top, w, h, max,
-                new Color(153, 169, 160), false);
+                AppTheme.INVESTMENT_LINE, false);
         drawLine(g, balances, left, top, w, h, max,
-                new Color(20, 125, 82), true);
-        g.setFont(new Font("SansSerif", Font.PLAIN, 9));
-        g.setColor(new Color(119, 133, 126));
+                AppTheme.GREEN, true);
+        g.setFont(AppTheme.scaleFont(new Font("SansSerif", Font.PLAIN, 9)));
+        g.setColor(AppTheme.MUTED);
         g.drawString("Mês 0", left, top + h + 20);
         g.drawString("Mês " + (balances.size() - 1),
                 left + w - 45, top + h + 20);
-        g.setColor(new Color(20, 125, 82));
+        g.setColor(AppTheme.GREEN);
         g.drawLine(left + 5, 10, left + 22, 10);
         g.drawString("Saldo projetado", left + 27, 13);
-        g.setColor(new Color(153, 169, 160));
+        g.setColor(AppTheme.INVESTMENT_LINE);
         g.drawLine(left + 140, 10, left + 157, 10);
         g.drawString("Total investido", left + 162, 13);
         g.dispose();

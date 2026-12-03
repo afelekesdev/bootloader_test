@@ -64,7 +64,8 @@ public final class DashboardPanel extends JPanel {
         quick.add(ui.sectionTitle("Comece por um cenário", "Ajuste os valores e veja o impacto."));
         quick.add(Box.createVerticalStrut(18));
         JLabel q1 = new JLabel("<html><b>Simule seus investimentos</b><br>" +
-                "<span style='color:#77857e'>Informe capital inicial, aportes e taxa.</span></html>");
+                "<span style='color:" + AppTheme.toHex(AppTheme.MUTED) +
+                "'>Informe capital inicial, aportes e taxa.</span></html>");
         q1.setFont(new Font("SansSerif", Font.PLAIN, 13));
         quick.add(q1);
         quick.add(Box.createVerticalStrut(15));
@@ -78,7 +79,8 @@ public final class DashboardPanel extends JPanel {
         quick.add(new JSeparator());
         quick.add(Box.createVerticalStrut(18));
         JLabel note = new JLabel("<html><b>Como interpretar?</b><br>" +
-                "<span style='color:#77857e'>O resultado é uma estimativa matemática. " +
+                "<span style='color:" + AppTheme.toHex(AppTheme.MUTED) +
+                "'>O resultado é uma estimativa matemática. " +
                 "Taxas e retornos reais podem variar.</span></html>");
         note.setFont(new Font("SansSerif", Font.PLAIN, 12));
         quick.add(note);

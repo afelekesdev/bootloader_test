@@ -71,7 +71,8 @@ public final class SettingsPanel extends JPanel {
         titleLabel.setFont(new Font("SansSerif", Font.BOLD, 13));
         titleLabel.setForeground(AppTheme.TEXT);
         JLabel descriptionLabel = new JLabel(
-                "<html><div style='width:800px;color:#77857e'>" +
+                "<html><div style='width:800px;color:" +
+                AppTheme.toHex(AppTheme.MUTED) + "'>" +
                 description + "</div></html>");
         descriptionLabel.setFont(new Font("SansSerif", Font.PLAIN, 12));
         panel.add(titleLabel);

@@ -9,6 +9,7 @@ import br.com.bootloader.infrastructure.persistence.sqlite.SqliteSimulationRepos
 import br.com.bootloader.infrastructure.persistence.sqlite.SqliteStoreOperationsRepository;
 import br.com.bootloader.infrastructure.persistence.sqlite.SqliteUserRepository;
 import br.com.bootloader.ui.auth.LoginDialog;
+import br.com.bootloader.ui.common.AccessibilitySettings;
 import br.com.bootloader.ui.main.MainFrame;
 
 import javax.swing.JOptionPane;
@@ -30,6 +31,7 @@ public final class BootloaderFinance {
             } catch (Exception ignored) {
                 ignored.printStackTrace();
             }
+            AccessibilitySettings.initialize();
 
             try {
                 SqliteConnectionFactory connectionFactory =

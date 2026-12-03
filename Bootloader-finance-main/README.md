@@ -3,7 +3,7 @@
 Aplicação desktop em Java Swing, inspirada no layout enviado: menu lateral verde-escuro, cartões de indicadores, painel de projeção e formulários claros.
 
 ## Requisitos
-- JDK 17 ou superior
+- JDK 25 ou superior
 - Visual Studio Code
 - Extensões recomendadas: **Extension Pack for Java** e **Maven for Java**
 
@@ -40,6 +40,7 @@ java -cp target/classes br.com.bootloader.BootloaderFinance
 - Gráfico de saldo projetado versus total investido.
 - Histórico persistido em banco de dados SQLite local (`bootloader-finance.db`).
 - Exportação da série mensal para CSV.
+- Acessibilidade pelo menu lateral: ampliar o texto em 20% e ativar o modo escuro, com preferências salvas localmente.
 
 ## Fórmula usada
 A cada mês:
